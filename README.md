@@ -12,7 +12,7 @@ Treći projekt iz kolegija Web 2: pojednostavljena arkadna igra Breakout izrađe
 
 ## Pokretanje
 
-**Online:** _(ovdje ide Render URL)_
+**Online:** https://web2-lab3-breakout-pzij.onrender.com/
 
 **Lokalno:** otvoriti `index.html` u web pregledniku (Chrome, Firefox, Safari).
 
