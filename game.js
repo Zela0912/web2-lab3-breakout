@@ -9,13 +9,15 @@ const ctx = canvas.getContext("2d");
 const BRICK_ROWS = 5;
 const BRICK_COLS = 10;
 const BRICK_COUNT = BRICK_ROWS * BRICK_COLS;
-const BRICK_WIDTH = 70;
+const BRICK_WIDTH = 50;
 const BRICK_HEIGHT = 20;
-const BRICK_GAP = 5;
+// razmak izmedu cigli: vodoravno >= 30 px, okomito >= 15 px
+const BRICK_GAP_X = 30;
+const BRICK_GAP_Y = 15;
 // daljina prvog reda od vrha
 const BRICK_OFFSET_TOP = 60;
 // lijevi odmak tako da je red u centru vodoravno
-const BRICK_OFFSET_LEFT = (canvas.width - (BRICK_COLS * BRICK_WIDTH + (BRICK_COLS - 1) * BRICK_GAP)) / 2;
+const BRICK_OFFSET_LEFT = (canvas.width - (BRICK_COLS * BRICK_WIDTH + (BRICK_COLS - 1) * BRICK_GAP_X)) / 2;
 // pocetna brzina loptice koliko pixela se pomakne 
 const BALL_SPEED = 3;
 // debljina osjecanog ruba
@@ -87,8 +89,8 @@ function createBricks(){
     for (let r = 0; r < BRICK_ROWS; r++) {
         for(let c = 0; c < BRICK_COLS; c++) {
             bricks.push ({
-                x: BRICK_OFFSET_LEFT + c * (BRICK_WIDTH + BRICK_GAP),
-                y: BRICK_OFFSET_TOP + r * (BRICK_HEIGHT + BRICK_GAP),
+                x: BRICK_OFFSET_LEFT + c * (BRICK_WIDTH + BRICK_GAP_X),
+                y: BRICK_OFFSET_TOP + r * (BRICK_HEIGHT + BRICK_GAP_Y),
                 color: BRICK_COLOR[r],
                 alive: true
             });
@@ -134,9 +136,9 @@ function drawScore(){
     ctx.font = "bold 18px Verdana, Helvetica, sans-serif";
     ctx.textBaseline = "top";
     ctx.textAlign = "left";
-    ctx.fillText("Score: " + score, 10, 10);
+    ctx.fillText("Score: " + score, 20, 20);
     ctx.textAlign = "right";
-    ctx.fillText("Highscore: " + highscore, canvas.width - 10, 10);
+    ctx.fillText("Highscore: " + highscore, canvas.width - 100, 20);
     ctx.restore();
 }
 
