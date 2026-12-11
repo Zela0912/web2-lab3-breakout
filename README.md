@@ -59,3 +59,37 @@ Neobavezni zvučni efekti nisu implementirani.
 5. Ponovno pritisnuti `SPACE` za novu igru.
 
 Za brisanje spremljenog rekorda: u konzoli preglednika upisati `localStorage.clear()`.
+
+---
+
+# Drugi dio: nginx + HTTP/2
+
+| Datoteka | Sadržaj |
+|---|---|
+| `nginx.conf` | konfiguracija nginx poslužitelja (HTTPS na portu 8443, `http2 on;`) |
+| `http2.har` / `http2.jpg` | log i slika kartice Network s uključenim HTTP/2 |
+| `no_http2.har` / `no_http2.jpg` | log i slika kartice Network bez HTTP/2 (samo HTTP/1.1) |
+
+## Napomene
+
+Sve je uspješno implementirano.
+
+- nginx 1.31.11 (macOS, Homebrew)
+- vlastiti self-signed SSL certifikat (openssl, `CN=localhost`)
+- HTTPS na portu 8443 (umjesto 443, da se nginx može pokrenuti bez `sudo`)
+- HTTP/2 uključen direktivom `http2 on;` (od nginx 1.25.1 zamjenjuje `listen ... http2`); za mjerenje bez HTTP/2 postavljeno `http2 off;`
+- igra kopirana u `/opt/homebrew/var/www/lab3` (Homebrew ekvivalent direktorija `html/lab3`), adresa: `https://localhost:8443/lab3/`
+- HTTP/2 potvrđen u kartici Network (stupac Protocol: `h2`) i naredbom `curl --http2` (odgovor `HTTP/2 200`)
+
+## Odgovor na pitanje 1
+
+Druga ključna prednost je multipleksiranje. Preko jedne TCP veze paralelno putuje više zahtjeva i odgovora, svaki u svom streamu, izmiješani u binarnim okvirima. Kod HTTP/1.1 jedna veza obrađuje jedan zahtjev, pa preglednik otvara najviše 6 veza po domeni, a ostali zahtjevi čekaju u redu. Eksperimentalno se to može pokazati tako da napravimo stranicu s puno resursa (npr. 100 slika), u DevToolsima uključimo sporiju mrežu (throttling) i usporedimo Waterfall: kod HTTP/1.1 vidi se "stepenica" jer zahtjevi čekaju, a kod h2 svi krenu skoro odjednom.
+
+## Odgovor na pitanje 2
+
+Vrijeme učitavanja je praktički isto (h2 14 ms, HTTP/1.1 13 ms, razlika je šum), no kod h2 je preneseno malo manje podataka (11.9 kB naprema 12.3 kB) jer HTTP/2 komprimira zaglavlja. Server je na localhostu pa nema mrežne latencije, a imamo samo 3 male datoteke, što je manje od 6 veza koje HTTP/1.1 otvara, pa ništa ne čeka u redu i multipleksiranje nema što ubrzati. HTTP/2 se onda isplati kod puno resursa i veće latencije.
+
+## Dodatne napomene
+
+- server push je izbačen iz Chromea (v106) i nginxa (1.25.1), pa ga nije moguće demonstrirati
+- `favicon.ico` 404 u logovima je očekivan jer igra nema ikonu
